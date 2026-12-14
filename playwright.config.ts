@@ -7,7 +7,7 @@ export default defineConfig({
   retries: 0,
   timeout: 45_000,
   use: {
-    baseURL: "http://127.0.0.1:3000",
+    baseURL: "http://127.0.0.1:3005",
     trace: "on-first-retry",
   },
   projects: [
@@ -17,9 +17,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm.cmd run start",
-    url: "http://127.0.0.1:3000",
-    reuseExistingServer: !process.env.CI,
+    command: "npx.cmd next start -p 3005",
+    url: "http://127.0.0.1:3005",
+    reuseExistingServer: false,
     timeout: 90_000,
   },
 });

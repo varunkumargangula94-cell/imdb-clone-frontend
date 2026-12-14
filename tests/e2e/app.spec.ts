@@ -2,16 +2,47 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 test.describe("MovieDB Internship Feature Verification Suite", () => {
-  test("Actor profile renders ISR, parallel routes, JSON-LD, i18n, and virtualized filmography", async ({
+  test("Actor profile renders ISR, parallel routes, JSON-LD, i18n, and virtualized filmography without CSP errors or mobile overflow", async ({
     page,
   }) => {
+    const cspViolations: string[] = [];
+    page.on("pageerror", (e) => cspViolations.push(e.message));
+    await page.addInitScript(() => {
+      (window as unknown as { __cspCount: number }).__cspCount = 0;
+      document.addEventListener("securitypolicyviolation", () => {
+        (window as unknown as { __cspCount: number }).__cspCount += 1;
+      });
+    });
+
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/actor/1");
     await expect(page.getByRole("heading", { name: /Timothée Chalamet/i })).toBeVisible();
+
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+      cspCount: (window as unknown as { __cspCount: number }).__cspCount,
+    }));
+    expect(overflow.cspCount).toBe(0);
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
 
     // Parallel route slots rendered
     await expect(page.getByTestId("parallel-slot-awards")).toBeVisible();
     await expect(page.getByTestId("parallel-slot-social")).toBeVisible();
     await expect(page.getByTestId("parallel-slot-similar")).toBeVisible();
+
+    // Virtualized rows stay inside scroll container bounds
+    const containerBox = await page
+      .getByTestId("filmography-virtual-list")
+      .boundingBox();
+    expect(containerBox).toBeTruthy();
+    const firstRowBox = await page
+      .getByTestId("filmography-virtual-list")
+      .locator("a")
+      .first()
+      .boundingBox();
+    expect(firstRowBox).toBeTruthy();
+    expect(firstRowBox!.y).toBeGreaterThanOrEqual(containerBox!.y);
 
     // JSON-LD Person structured data
     const jsonLdText = await page
@@ -29,6 +60,7 @@ test.describe("MovieDB Internship Feature Verification Suite", () => {
     // i18n locale switch to Japanese
     await page.getByTestId("actor-locale-select").selectOption("ja");
     await expect(page.locator("h1")).toContainText("ティモシー・シャラメ");
+    expect(cspViolations).toEqual([]);
   });
 
   test("Watchlist persists across refresh, handles offline/online sync, rollback, and two-tab BroadcastChannel sync", async ({

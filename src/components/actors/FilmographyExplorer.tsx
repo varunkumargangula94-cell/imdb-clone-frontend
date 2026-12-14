@@ -118,7 +118,7 @@ export function FilmographyExplorer({
   return (
     <section
       aria-labelledby="filmography-heading"
-      className="bg-[var(--bg-secondary)] border border-[var(--border-subtle)] rounded-2xl p-5"
+      className="bg-[var(--bg-secondary)] border border-[var(--border-subtle)] rounded-2xl p-4 sm:p-5 overflow-hidden"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
@@ -215,13 +215,13 @@ export function FilmographyExplorer({
           ))}
         </select>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <select
             aria-label={dict.filterRole}
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
             data-testid="filmography-role-filter"
-            className="flex-1 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-sm text-[var(--text-primary)]"
+            className="flex-1 min-w-[120px] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-sm text-[var(--text-primary)]"
           >
             <option value="all">{dict.allRoles}</option>
             {roles.map((r) => (
@@ -235,7 +235,7 @@ export function FilmographyExplorer({
             aria-label={dict.sortBy}
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as "year" | "rating")}
-            className="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-xl px-2 py-2 text-xs text-[var(--text-primary)]"
+            className="flex-1 min-w-[110px] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-xl px-2 py-2 text-xs text-[var(--text-primary)]"
           >
             <option value="year">{dict.sortYearDesc}</option>
             <option value="rating">{dict.sortRatingDesc}</option>
@@ -303,14 +303,14 @@ export function FilmographyExplorer({
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 shrink-0">
+                  <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                     <div className="flex items-center gap-1 text-xs font-semibold text-yellow-400">
                       <Star className="w-3.5 h-3.5 fill-current" />
                       <span>{credit.rating}</span>
                     </div>
                     <Link
                       href={`/movie/${credit.movieId}`}
-                      className="text-xs px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] transition-colors"
+                      className="hidden sm:inline-block text-xs px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] transition-colors"
                     >
                       {dict.viewMovie}
                     </Link>
