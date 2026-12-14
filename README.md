@@ -1,70 +1,51 @@
-# Getting Started with Create React App
+# MovieDB — Next.js App Router Cinema Platform
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Built directly on top of the `imdb-clone-frontend` training project and upgraded to **Next.js 15 App Router** with TypeScript, Tailwind CSS, Framer Motion, TanStack Query, TanStack Virtual, and Zod.
 
-## Available Scripts
+## Features Implemented
 
-In the project directory, you can run:
+1. **Actor Profile (`/actor/[id]`)**
+   - ISR (`revalidate = 120`) + on-demand revalidation (`POST /api/revalidate`)
+   - Edge Runtime actor core API (`/api/actors/[id]`) & HMAC-SHA256 signed image optimization (`/api/images/signed`) with priority hints (`fetchPriority="high"`, `<link rel="preload">`)
+   - Client **Filmography Explorer** with `@tanstack/react-virtual` virtualization and faceted filters (decade/year, genre, role, sort)
+   - Parallel route segments (`@awards`, `@social`, `@similar`)
+   - Runtime RBAC policy layer (`src/lib/security/policy.ts`) + Firestore parity rules (`firestore.rules`)
+   - `Person` JSON-LD structured data + 5-locale i18n (`en`, `es`, `fr`, `hi`, `ja`)
 
-### `npm start`
+2. **Conflict-Resilient Watchlist (`/watchlist` & global toggles)**
+   - Dual-layer LocalStorage + IndexedDB offline cache (`src/lib/watchlist/repository.ts`)
+   - Service Worker Background Sync (`public/sw.js`) + `BroadcastChannel` cross-tab sync
+   - Vector-clock & Last-Write-Wins conflict resolution (`src/lib/watchlist/vector-clock.ts`)
+   - Typed Zod repository, optimistic updates with server-failure rollback, Framer Motion spring micro-interactions, and `aria-live="polite"` updates
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+3. **Movie Details (`/movie/[id]`)**
+   - RSC server fetches + `<Suspense>` progressive hydration
+   - Framer Motion trailer/image carousel with autoplay, swipe drag, lazy-loading, hover prefetch, roving `tabindex`, and focus-trapped lightbox modal
+   - Request coalescing cache, HTTP `Cache-Control` + `ETag` (`304 Not Modified`), Circuit Breaker + Exponential Backoff with Jitter, keyed adjacent movie preloading, and 3P media CSP
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+4. **Full Review System (`/movie/[id]` & `/api/reviews/*`)**
+   - Authenticated CRUD with HMAC-signed HTTP-only session cookies (`/api/auth/session`)
+   - IndexedDB draft autosave (`src/lib/reviews/drafts-idb.ts`), client/server Zod validation, sliding-window rate limiting (`429`), and `Idempotency-Key` deduplication
+   - Wilson score lower bound ranking + `helpful` / `recent` / `controversial` sorts
+   - Soft-delete/undo, moderation hooks (profanity filter + abuse flags), word-diff revision history, Framer Motion layout reorder transitions, and SSE live updates with backpressure batching (`/api/reviews/stream`)
 
-### `npm test`
+5. **TMDb / OMDb Catalog Integration & Telemetry (`/movies`, `/top-rated`, `/coming-soon`, `/telemetry`)**
+   - Unified provider abstraction (`src/lib/providers/movie-provider.ts`) supporting TMDb, OMDb, and zero-config persistent Mock API
+   - Cursor-based pagination with TanStack Query (`prefetch` on hover, focus/network refetch), token-bucket rate limiter, Upstash Redis / Next.js tagged cache, Error Boundaries with skeletons, and live Web Vitals + trace dashboard (`/telemetry`)
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+6. **Persistent Theming & Nonce CSP (`/docs` & global)**
+   - Modes: `dark`, `high-contrast`, `auto` (`prefers-color-scheme`), and `light`
+   - Cookie + LocalStorage + per-user DB preference persistence (`/api/user/preferences`)
+   - Server-injected `<html>` class + nonce-protected pre-paint script for zero FOUC / zero CLS
+   - Lazy-loaded high-contrast CSS chunk (`public/themes/high-contrast.css`), Framer Motion `MotionConfig reducedMotion="user"`, and per-route Theme API (`<RouteThemeOverride />`)
 
-### `npm run build`
+## Commands
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+```bash
+npm run dev        # Start development server
+npm run build      # Production build
+npm run start      # Serve production build
+npm run typecheck  # TypeScript check
+npm test           # Vitest unit & resilience tests
+npm run test:e2e   # Playwright E2E + axe-core a11y + CLS tests
+```

@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+html.dark {
+  --bg-primary: #050507;
+  --bg-secondary: #111116;
+  --bg-elevated: #1b1b22;
+  --text-primary: #f4f4f5;
+  --text-secondary: #d4d4d8;
+  --text-muted: #9ca3af;
+  --accent: #eab308;
+  --accent-hover: #facc15;
+  --accent-contrast: #09090b;
+  --border-subtle: #27272a;
+  --border-strong: #3f3f46;
+  color-scheme: dark;
+}
+
+html.light {
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --accent: #ca8a04;
+  --accent-hover: #a16207;
+  --accent-contrast: #ffffff;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  color-scheme: light;
+}
+
+html.high-contrast {
+  --bg-primary: #000000;
+  --bg-secondary: #0a0a0a;
+  --bg-elevated: #121212;
+  --text-primary: #ffffff;
+  --text-secondary: #facc15;
+  --text-muted: #e5e7eb;
+  --accent: #ffea00;
+  --accent-hover: #ffffff;
+  --accent-contrast: #000000;
+  --border-subtle: #ffffff;
+  --border-strong: #ffea00;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+  }
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+}
+
+@layer utilities {
+  .text-glow {
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+  }
+  .movie-card-hover {
+    @apply transition-transform duration-300;
+  }
+  .movie-card-hover:hover {
+    transform: translateY(-6px);
+  }
+}

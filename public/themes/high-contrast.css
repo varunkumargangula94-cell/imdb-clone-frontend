@@ -1,0 +1,15 @@
+/* Lazy-loaded High-Contrast accessibility enhancement chunk */
+html.high-contrast *:focus-visible {
+  outline: 3px solid #ffea00 !important;
+  outline-offset: 2px !important;
+}
+
+html.high-contrast a,
+html.high-contrast button {
+  text-decoration-thickness: 2px;
+}
+
+html.high-contrast .hc-border {
+  border-color: #ffffff !important;
+  border-width: 2px !important;
+}

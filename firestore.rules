@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isModerator() {
+      return isSignedIn() && request.auth.token.role == 'moderator';
+    }
+
+    // Actors & Movies: public read for published records, moderator write only
+    match /actors/{actorId} {
+      allow read: if resource.data.published == true || isModerator();
+      allow write: if isModerator();
+    }
+
+    match /movies/{movieId} {
+      allow read: if resource.data.published == true || isModerator();
+      allow write: if isModerator();
+    }
+
+    // Watchlist: strict per-user ownership + vectorClock validation
+    match /users/{userId}/watchlist/{movieId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.updatedAt is int
+        && request.resource.data.vectorClock is map;
+      allow delete: if isOwner(userId);
+    }
+
+    // Reviews: public read (non-deleted), signed-in create, owner edit/soft-delete
+    match /reviews/{reviewId} {
+      allow read: if resource.data.deletedAt == null || isOwner(resource.data.authorId) || isModerator();
+      allow create: if isSignedIn()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 10;
+      allow update: if isOwner(resource.data.authorId) || isModerator();
+      allow delete: if isModerator();
+    }
+
+    // User preferences (theme, locale)
+    match /users/{userId}/preferences/{docId} {
+      allow read, write: if isOwner(userId);
+    }
+  }
+}
